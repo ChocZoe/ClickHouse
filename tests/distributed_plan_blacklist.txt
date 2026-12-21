@@ -1160,6 +1160,7 @@
 05482_external_limit_by_input_order_and_hint
 05485_shuffle_rows_before_limit
 05896_rows_before_limit_paired_ports
+05898_rows_before_limit_side_pipelines
 05905_rows_before_limit_below_row_dropping_processors
 
     The client prints the warning `Cannot make a distributed query plan, falling back to local execution` of a read of client data (`FROM INFILE`, `INSERT ... FORMAT`, `input`) on stderr
@@ -1344,8 +1345,6 @@
 06169_merge_sort_cursor_typed_keys
 
     A lambda shared by `WHERE` and the projection fails with `NOT_IMPLEMENTED` in `createColumn`, https://github.com/ClickHouse/ClickHouse/issues/137182
-05033_lazy_materialization_column_function_structure_equals
-05034_lazy_materialization_column_function_set_capture
 05481_view_with_two_array_joins
 05628_array_replicate_inline_boundary
 05875_cosine_distance_const_float_pairs
@@ -1654,6 +1653,7 @@
 02136_scalar_progress
 02457_insert_select_progress_http
 02458_insert_select_progress_tcp
+02869_http_headers_elapsed_ns
 03228_url_engine_response_headers
 03562_short_circuit_for_and_or
 04003_cancel_scalar_subquery
@@ -1679,3 +1679,6 @@
 03709_tuple_inside_nullable_basic
 04512_correlated_subquery_cross_join_aggregate_dedup
 04630_correlated_scalar_count_empty_group
+
+    The tasks of the query that loads a dictionary with a local `ClickHouse` source run with the settings of the query that triggered the load (`CurrentThread::tryGetQueryContext`), not with the `SETTINGS` of the dictionary
+05998_dictionary_local_source_settings_constraints
