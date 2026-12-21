@@ -1693,7 +1693,7 @@
 06219_partial_result_on_first_cancel_query_settings
 06251_whatif_statement_read_limit_share
 
-    With `correlated_subqueries_use_in_memory_buffer = 0`, which `make_distributed_plan` sets, a correlated `count()` or `uniqExact()` over an empty group is `NULL` instead of `0` (#111832 fixed only the buffered path), and a `LATERAL` join with `join_algorithm = 'direct'` throws `NOT_IMPLEMENTED`
+    With `correlated_subqueries_use_in_memory_buffer = 0`, which `make_distributed_plan` sets, a correlated `count()` or `uniqExact()` over an empty group is `NULL` instead of `0` (#111832 fixed only the buffered path), and a `LATERAL` join with `join_algorithm = 'direct'` throws `NOT_IMPLEMENTED`, https://github.com/ClickHouse/ClickHouse/issues/144863
 03411_analyzer_scalar_correlated_subquery
 03448_analyzer_correlated_subquery_in_projection
 03538_analyzer_correlated_query_collect_columns_fix
