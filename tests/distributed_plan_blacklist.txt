@@ -227,10 +227,6 @@
 05997_group_by_use_nulls_executable_udf_aggregate_argument
 06187_wasm_batch_rows_probe_limit_and_empty_payload
 
-    An AI function on a worker has no user and throws `ACCESS_DENIED`, https://github.com/ClickHouse/ClickHouse/issues/138435
-04142_ai_functions_named_collection_access
-05441_ai_functions_privileges
-
     The storage limits in the `SETTINGS` of a subquery are lost in a shipped fragment, https://github.com/ClickHouse/ClickHouse/issues/122724
 00167_settings_inside_query
 02313_multiple_limits
@@ -1200,9 +1196,6 @@
 03156_nullable_number_tips
 03315_join_temporary_table_names
 
-    A dictionary among the children of a `Merge` table aborts the query, https://github.com/ClickHouse/ClickHouse/issues/122324
-01155_rename_move_materialized_view
-
     Functions over time series tags fail on a worker with `Unknown identifier` in `timeSeriesIdToGroup`, https://github.com/ClickHouse/ClickHouse/issues/139469
 03779_time_series_tags_functions
 04201_time_series_selector_join_stateful
@@ -1360,9 +1353,6 @@
 04262_singleValueOrNull_json_deserialize
 05479_aggregate_merge_or_null
 
-    FINAL from `analyzer_compatibility_apply_final_to_all_joined_tables` is not serialized, https://github.com/ClickHouse/ClickHouse/issues/139471
-04627_analyzer_compatibility_final_all_joined_tables
-
     The rows that the tasks read are not charged to the `read_rows` quota, https://github.com/ClickHouse/ClickHouse/issues/139466
 04341_normalized_query_hash_quota_resources
 04654_read_rows_quota_external_sort
@@ -1399,14 +1389,6 @@
 02000_table_function_cluster_macros
 03033_dist_settings.optimize_skip_unused_shards_rewrite_in_composite_sharding_key
 
-    `INSERT SELECT ... ORDER BY ALL` is not deduplicated, https://github.com/ClickHouse/ClickHouse/issues/139460
-02124_insert_deduplication_token_materialized_views
-03008_deduplication_cases_from_docs
-03755_insert_select_duduplication
-04633_async_insert_select_regression
-05294_insert_dedup_dynamic_type_names
-4061_truncate_many_dedup_blocks
-
     The `SETTINGS` of a subquery do not reach a function evaluated in a task, https://github.com/ClickHouse/ClickHouse/issues/137814
 04253_sqlite_escape_quote_with_quote_103860
 
@@ -1415,35 +1397,6 @@
 02113_format_row
 03129_format_row_json_http
 04413_geojson_output_format_row
-
-    The `rows_read` and `bytes_read` of the query statistics also count what the exchanges carry between the tasks, https://github.com/ClickHouse/ClickHouse/issues/141491
-00365_statistics_in_formats
-00416_pocopatch_progress_in_http_headers
-00612_pk_in_tuple_perf
-00636_partition_key_parts_pruning
-00837_minmax_index
-00838_unique_index
-00907_set_index_max_rows
-00908_bloom_filter_index
-00943_materialize_index
-00944_clear_index_in_partition
-00964_bloom_index_string_functions
-00965_set_index_string_functions
-00974_primary_key_for_lowCardinality
-00975_indices_mutation_replicated_zookeeper_long
-01055_minmax_index_compact_parts
-01710_normal_projections
-01921_test_progress_bar
-02136_scalar_progress
-02136_scalar_read_rows_json
-02373_progress_contain_result
-02457_insert_select_progress_http
-02458_insert_select_progress_tcp
-02932_refreshable_materialized_views_1
-03221_refreshable_matview_progress
-03448_sparse_grams_bloom_filter
-03629_create_or_replace_as_select_with_progress_tcp
-05338_ast_fuzzer_does_not_report_progress_to_client
 
     Each task applies `max_rows_to_sort`, `max_rows_in_join`, `max_bytes_in_join` and the other size limits to its own share of the rows, so the query does not throw or break at the expected size
 01010_pmj_on_disk
@@ -1550,47 +1503,6 @@
 05570_merge_width_memory_estimate_background
 05768_adaptive_aggregator_merge_chunk_squashing
 
-    `EXPLAIN ESTIMATE` of a distributed plan returns no rows, https://github.com/ClickHouse/ClickHouse/issues/141486
-00175_partition_by_ignore
-02245_weird_partitions_pruning
-02346_text_index_queries
-03173_set_transformed_partition_pruning
-04038_ascii_cjk_tokenizer
-04201_minmax_index_for_pointinpolygon_with_holes
-04319_sparse_pk_index_analysis_const_false
-04328_key_condition_multi_atom_string_key
-04329_key_condition_multi_atom_relaxation_safety
-04330_key_condition_multi_atom_deterministic_transforms
-04332_key_condition_multi_atom_type_normalization
-04333_key_condition_multi_atom_curves_polygon
-04337_key_condition_multi_atom_no_lost_pruning
-04401_sparse_pk_index_analysis_unknown_const_false
-04499_key_condition_bare_key_column_multi_atom
-04500_key_condition_multi_atom_deterministic_alongside_direct
-04501_key_condition_null_containing_constant
-04509_icu_tokenizer
-04509_key_condition_deterministic_transform_unsupported_cast
-04510_key_condition_multi_atom_tuple_in_wrapped_set
-04648_multi_atom_null_and_fixed_string_guards
-04657_explain_estimates_rewrite
-04897_key_condition_multi_atom_tuple_membership_packed
-05061_key_condition_signed_zero_transform
-05186_to_day_of_week_mode_monotonicity
-05218_key_condition_multi_atom_sampling
-05221_key_condition_typed_constant_pruning
-05222_key_condition_multi_atom_whole_tuple_wrapped_set
-05227_key_condition_signed_zero_tuple_transform
-05239_key_condition_nan_in_nested_set_values
-05240_to_day_of_week_monotonicity_wrapped_modes
-05242_key_condition_negated_wrapped_set_candidates
-05243_key_condition_erased_fixed_string_transforms
-05243_key_condition_signed_zero_in_and_array_transform
-05244_key_condition_sparse_atom_groups
-05245_key_condition_wrapping_input_dependencies
-05317_key_condition_signed_zero_nested_transform
-05394_key_condition_fixed_string_constant_without_reverse_conversion
-05396_key_condition_curve_hyperrectangle_through_atom_groups
-
     The tasks run as separate queries with the ids `<uuid>::main` and `<uuid>::stage_*`: `queryID()` returns the id of the task, `system.processes` and `system.query_log` list the tasks
 01172_transaction_counters
 01943_query_id_check
@@ -1650,9 +1562,6 @@
     The sort of a task runs on several streams and divides `max_bytes_before_external_sort` by their number, so a threshold of a few bytes spills nothing
 05227_codec_family_name_case_insensitive
 
-    The client evaluates a scalar subquery of `INSERT ... VALUES` with `make_distributed_plan` and throws `Stateless worker client is not enabled in configuration`, https://github.com/ClickHouse/ClickHouse/issues/141483
-06070_client_values_subquery_spill_settings
-
     Each task reserves `reserve_memory` in the workload again while the query holds its own reservation, so the query waits for itself forever, https://github.com/ClickHouse/ClickHouse/issues/141490
 06147_workload_memory_eviction_nested_precedence
 
@@ -1695,6 +1604,3 @@
 
     A join executed in a distributed plan does not record its hash table sizes, so the statistics of the next query are empty, https://github.com/ClickHouse/ClickHouse/issues/142600
 06017_join_order_hash_table_stats_outer_runtime_filter
-
-    `EXPLAIN SUBSTRAIT` does not turn off the distributed plan, so the blocking steps are the exchange steps, https://github.com/ClickHouse/ClickHouse/issues/142717
-05360_explain_substrait_blocking_reasons

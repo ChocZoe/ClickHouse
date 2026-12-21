@@ -1,6 +1,5 @@
--- Tags: zookeeper, no-replicated-database, no-distributed-plan
+-- Tags: zookeeper, no-replicated-database
 --       no-replicated-database: `DETACH DATABASE` / `ATTACH DATABASE`.
---       no-distributed-plan: the TTL subquery crashes the server, https://github.com/ClickHouse/ClickHouse/issues/138292
 
 -- A scalar subquery with a JOIN in a TTL expression, in the arguments of a table function
 -- and in the arguments of `cluster` in a view is executed when the table is created, and again when the table is
