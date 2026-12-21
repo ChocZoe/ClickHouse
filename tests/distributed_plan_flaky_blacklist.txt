@@ -22,12 +22,18 @@
 03036_dynamic_read_subcolumns_compact_merge_tree
 03236_squashing_high_memory
 03251_insert_sparse_all_formats
+03707_parquet_metadata_cache
+03707_statistics_cache
 04168_unique_key_conflict_action
+04209_paimon_metadata_files_cache
+04410_paimon_metadata_cache_system_drop
 04633_async_insert_select_fallback_keeps_sparse
 04869_opentelemetry_async_remote_query_spans
 05183_prewhere_statistics_pruned_parts
 05210_ttl_delete_vertical_merge_replacing
+05228_opentelemetry_trace_view_inverted_finish
 05241_vector_search_quantize_codec_read_task_subcolumn
+05338_mutation_killed_during_commit
 05453_text_index_merge_delete_only_replacing
 05458_text_index_merge_delete_only_equals_rebuild
 05480_iceberg_filter_on_name_of_another_column_in_old_file
@@ -129,6 +135,8 @@
 
     Each task has its own memory limit, so the query does not always throw the expected `MEMORY_LIMIT_EXCEEDED`
 01600_remerge_sort_lowered_memory_bytes_ratio
+01784_parallel_formatting_memory
+01785_parallel_formatting_memory
 
     The tasks run without the user of the query, so the memory of the user drifts while the tasks run, https://github.com/ClickHouse/ClickHouse/issues/141894
 05332_columns_cache_memory_owned_by_server
@@ -141,3 +149,8 @@
 
     A task needs more memory than the local query (exchange buffers, https://github.com/ClickHouse/ClickHouse/issues/127169), so the query sometimes exceeds the `max_memory_usage` that the test sets
 03030_system_flush_distributed_settings
+
+    An order-dependent aggregate (`any`, `anyLast`, `groupArray`, `groupConcat`, `deltaSum`) gets the partial states of the tasks in the order in which they finish, also with `max_threads = 1`
+05839_nullable_argument_grouped_batch
+05998_aggregation_by_8bit_key_matches_wider_key
+05999_aggregation_by_8bit_key_mixed_functions

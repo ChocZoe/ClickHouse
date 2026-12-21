@@ -149,6 +149,7 @@
 05864_join_shard_by_pk_ranges_inner_join_key
 05865_join_shard_by_pk_ranges_above_right_full_join
 05876_radix_uniq_exact_consecutive_duplicates
+05876_sparse_columns_output_conversion_per_stream
 05980_join_probe_side_without_columns
 06017_aggregation_in_order_layers
 06137_order_by_rand_shuffle_other_uses
@@ -167,8 +168,11 @@
 04489_vector_search_rescoring_lazy_materialization
 04540_lazy_materialization_final_limit_no_order
 04838_lazy_materialization_for_join
+05441_lazy_materialization_row_policy_subquery
 05443_merge_tree_lazy_materialization_partial_result
+05875_lazy_materialization_async_read_streams
 05876_lazy_materialization_for_join_reread
+06134_lazy_materialization_global_row_index_column
 
     A serialized plan cannot resolve an executable or WebAssembly UDF (`UNKNOWN_FUNCTION`), https://github.com/ClickHouse/ClickHouse/issues/138434
 02252_executable_user_defined_function_short_circuit
@@ -232,6 +236,7 @@
 02313_multiple_limits
 04613_pipe_operators
 05019_settings_constraints_nested_settings_clamp
+06193_query_cache_nested_settings_profile
 
     `EXPLAIN` of a distributed plan differs: read-in-order, distinct-in-order and lazy materialization are skipped, exchange steps are added
 00940_order_by_read_in_order_query_plan
@@ -704,6 +709,7 @@
 05998_hypothetical_projection_in_order_after_projection_pass
 06000_join_by_partitions_runtime_filter
 06001_join_by_partitions_streams
+06006_asof_join_full_sorting_merge_sharding
 06017_hypothetical_projection_real_skip_index
 06020_hypothetical_projection_parts_of_optimizer_read
 06035_hash_join_stats_cache_source_rows_growth
@@ -712,7 +718,14 @@
 06054_join_order_dphyp_hyperedge_branches
 06057_hypothetical_projection_matcher_transformers
 06057_seal_gated_read_progress
+06079_join_order_outer_join_without_ndv
+06080_join_order_two_inputs_assumed_key
+06155_and_filter_split_cap
+06155_explain_pipeline_layers_no_key_values
 06222_sorting_step_describe_actions_json
+06254_negative_limit_by_adjacent_groups
+06258_join_by_shards_min_block_size
+06316_join_order_deterministic_equivalence_order
 
     The tasks run as separate queries, so the columns cache events are not in the `ProfileEvents` of the initial query
 04064_columns_cache_metrics
@@ -736,6 +749,7 @@
 05441_columns_cache_compact_parts
 05442_columns_cache_string_filter_prewhere
 05768_columns_cache_stripe_block_size
+06274_columns_cache_compact_uncacheable_subcolumn_and_tail
 
     A distributed plan removes the query result cache steps of its subqueries
 02494_query_cache_nested_query_bug
@@ -758,6 +772,7 @@
 05325_union_subquery_opt_out_query_cache_arms
 05331_query_result_cache_subquery_partial_read
 05507_lazy_materialization_for_join_totals_from_query_cache
+06297_query_cache_view_overflow_modes
 
     The `ProfileEvents` or the logs of the initial query miss the work of the tasks: caches, reads, spills, sets, runtime filters, threads
 00110_external_sort
@@ -892,6 +907,7 @@
 04891_join_fixed_hash_map_layouts
 04893_join_flag_per_row_parallel_build
 04930_reader_executor_detached_segment
+04991_patch_join_cache_structure_mismatch
 05023_merge_engine_projection
 05023_query_thread_log_progress_per_query
 05024_block_nested_loop_join_spill_accounting
@@ -961,6 +977,7 @@
 05289_join_runtime_filter_null_safe_key_not_skipped
 05291_hash_table_sizes_stats_expression_constants
 05292_regexp_local_cache_profile_events
+05292_standalone_expression_scalar_subquery_with_join
 05294_multi_match_profile_events_once_per_block
 05303_json_shared_typed_paths_s3
 05316_filesystem_cache_evicted_no_hit_bytes
@@ -989,6 +1006,7 @@
 05395_key_condition_unusable_set_is_not_built
 05396_hash_join_threshold_extremes_pin_layout
 05398_filter_constant_column_subquery_settings
+05401_short_circuit_reorder_arguments_shared_argument
 05406_hash_table_stats_key_group_cap
 05407_map_buckets_zero_key_read_volume
 05407_min_bytes_before_external_group_by
@@ -1061,9 +1079,26 @@
 06039_external_merge_removed_processor_profiles
 06057_join_shrink_stored_blocks_only_at_max_bytes_in_join
 06057_skip_index_on_data_read_inexact_ranges_gap
+06058_join_bloom_filter_built_by_join_two_keys
+06060_join_bloom_filter_built_by_join_long_strings
+06062_join_bloom_filter_built_by_join_grace_memory
+06063_join_bloom_filter_built_by_join_key_column
+06069_adaptive_aggregator_any_only_drain
+06070_adaptive_aggregator_collapse_repeated_rows
+06070_join_bloom_filter_built_by_join_pushed_down
+06071_join_bloom_filter_built_by_join_setting
+06136_statistics_load_profile_events
 06137_adaptive_aggregator_512_bit_key_argument
+06137_text_index_like_dictionary_scan_cost_many_patterns
 06138_replicated_columns_in_group_by_distinct_limit_by
+06155_key_condition_byte_prefix
 06155_replicated_keys_count_frozen_adaptive_aggregation
+06156_parts_splitter_logs_no_key_values
+06210_join_bloom_filter_built_by_join_amac
+06210_regexp_bitstream_alternatives
+06211_join_bloom_filter_built_by_join_any_semi
+06212_join_bloom_filter_built_by_join_no_index_analysis
+06251_format_encoding_threads
 
     The spills of the tasks are not in the `ProfileEvents` of the query, or the distributed plan turns off `use_concurrency_control`
 03772_temporary_files_codec
@@ -1090,7 +1125,9 @@
 05483_external_group_limit_spill_floor
 05843_spill_ratio_respects_max_memory_usage
 05876_workload_update_limit_of_active_workload
+06035_external_group_by_single_stream_merge_order
 06139_replicated_keys_adaptive_aggregation_spills
+06297_min_bytes_before_external_sort
 
     Each task has its own memory limit, so the query does not throw the expected `MEMORY_LIMIT_EXCEEDED`
 00877_memory_limit_for_new_delete
@@ -1105,6 +1142,7 @@
 05500_distributed_plan_cancel_before_start
 05876_distinct_sorted_stream_transform_cancel
 06039_grace_hash_join_parallel_bucket_load_exception
+06187_reattach_tables_before_query_create_as_select
 
     An error of a task is counted again by the initial query, and its message is wrapped in `Task ... did not finish successfully`
 01545_system_errors
@@ -1178,6 +1216,7 @@
 04429_naive_bayes_pipeline
 04490_protobuf_format_oneof_subset
 04536_file_huge_read_buffer_size
+04633_async_insert_select_regression
 04657_hive_text_tuple_whole_field_null
 05045_document_snappy_compression_paths
 05402_insert_returning_client
@@ -1254,13 +1293,20 @@
 05876_promql_double_exponential_smoothing
 05962_timeseries_qualified_table_name_string
 05963_time_series_functions_return_tags_as_map
+05978_promql_bool_group_modifier_metric_name
+05986_quantile_exact_rank_infinite_neighbour
 05995_promql_signed_at_positive_range
 05998_promql_integral
 05998_promql_step_invariant_subtrees
 05998_time_series_bucketed_tags
 06065_time_series_end_inclusive_buckets
+06069_promql_long_duration_datetime64_9
 06072_promql_dialect_quoted_string_scan
 06137_promql_pushdown_label_preserving_argument
+06156_time_series_samples_no_optimize_on_insert
+06263_promql_double_exponential_smoothing_over_scalar_and_empty_range
+06297_promql_nested_label_functions
+06298_promql_or_chain
 
     A read through `mergeTreeProjection` reads the parent table's parts on a worker, https://github.com/ClickHouse/ClickHouse/issues/139463
 03401_normal_projection_with_part_offset
@@ -1272,6 +1318,7 @@
 04614_merge_sorting_queue_strategy_part_offset_projection
 04627_lwd_rebuild_normal_projection_no_where
 05339_projection_rebuild_by_mutation_after_lightweight_delete
+05340_commit_order_projection_partial_mutation
 05361_projection_calculation_ignores_additional_result_filter
 05401_lwd_rebuild_projection_part_offset_multi_block
 05427_projection_where_order_by_columns
@@ -1292,6 +1339,7 @@
 05873_projection_added_with_count_distinct_if_rewrite
 05874_projection_asterisk_ignores_asterisk_settings
 05889_projection_matcher_reads_all_table_columns
+06017_check_table_projection_deleted_rows
 06073_text_index_merge_delete_only_unsupported_merges
 06074_text_index_merge_delete_only_vertical
 06075_text_index_projection_merge_delete_only_no_sorting_key
@@ -1352,6 +1400,7 @@
 04042_some_keyword
 04262_singleValueOrNull_json_deserialize
 05479_aggregate_merge_or_null
+05980_adaptive_aggregator_combine_repeated_rows
 
     The rows that the tasks read are not charged to the `read_rows` quota, https://github.com/ClickHouse/ClickHouse/issues/139466
 04341_normalized_query_hash_quota_resources
@@ -1364,8 +1413,11 @@
 05450_quota_on_profile_events_remote_settings_override
 05493_quota_on_profile_events_scalar_subquery
 05508_quota_on_profile_events_exempt_outer_scalar_subquery
+05839_quota_exempt_system_one_with_subquery
+05840_quota_exempt_system_one_row_policy_with_subquery
 06168_quota_read_rows_insert_select
 06168_quota_saturates_on_values_of_remote_server
+06191_query_result_cache_quota_counters
 
     A mutation applied on the fly on a worker skips the function privileges of the reader, https://github.com/ClickHouse/ClickHouse/issues/139464
 05443_function_privileges_checked_on_build
@@ -1397,6 +1449,8 @@
 02113_format_row
 03129_format_row_json_http
 04413_geojson_output_format_row
+05813_untuple_in_sql_udf_without_alias
+06192_protobuf_enum_number_outside_enum_type
 
     Each task applies `max_rows_to_sort`, `max_rows_in_join`, `max_bytes_in_join` and the other size limits to its own share of the rows, so the query does not throw or break at the expected size
 01010_pmj_on_disk
@@ -1436,14 +1490,18 @@
 05218_force_and_prefer_optimize_projection
 05233_incremental_refreshable_mv_count_not_from_metadata
 05320_hypothetical_projection_nondeterministic_filter
+06252_explain_whatif_full_report
 
     Reading, aggregating and `DISTINCT` in the order of the sorting key are skipped in a distributed plan, so the query reads all rows or needs the memory of the general algorithm
 01045_order_by_pk_special_storages
 01513_optimize_aggregation_in_order_memory_long
 02155_read_in_order_max_rows_to_read
+04851_read_in_order_through_filled_join_prefetching_concat
 05076_with_fill_distinct_in_order_defaulted_sort_key
 05325_read_in_order_final_virtual_row
 05507_uniq_exact_in_order
+06188_insert_select_in_order
+06239_merge_read_in_order_combined_dag_empty_child
 
     The state of `flameGraph` cannot be serialized, and a distributed aggregation always ships serialized states, https://github.com/ClickHouse/ClickHouse/issues/141487
 04113_flame_graph_string_traces
@@ -1502,6 +1560,7 @@
 05441_top_k_through_join_stateful_function
 05570_merge_width_memory_estimate_background
 05768_adaptive_aggregator_merge_chunk_squashing
+06031_filter_push_down_block_dependent_conjunct
 
     The tasks run as separate queries with the ids `<uuid>::main` and `<uuid>::stage_*`: `queryID()` returns the id of the task, `system.processes` and `system.query_log` list the tasks
 01172_transaction_counters
@@ -1511,6 +1570,7 @@
 04659_connection_pool_zero_wait_blocks
 05499_query_log_columns_parallel_distributed_insert_select
 06046_http_host_and_tls_sni_after_interface_change
+06135_reattach_tables_before_query_internal_attach
 
     The read settings in the `SETTINGS` of a subquery (`apply_prewhere_after_final`) are lost in a shipped `ReadFromMergeTree`, so the result is wrong, https://github.com/ClickHouse/ClickHouse/issues/141492
 04882_deferred_filter_after_final_bare_column
@@ -1537,6 +1597,7 @@
 
     A worker does not use a text index with a `preprocessor` or a `postprocessor`, so it reads the granules that the index skips, https://github.com/ClickHouse/ClickHouse/issues/141493
 05340_text_index_preprocessor_cast_drop_nullable
+06155_streaming_queries_text_index_tokenizer_outside_prewhere
 
     The rows of a `JSON` column that go through an exchange get another layout, so `JSONDynamicPaths` and `JSONSharedDataPaths` differ
 05020_json_max_dynamic_subcolumns_in_parsing_squashing
@@ -1550,6 +1611,7 @@
     The read tasks of one scan read the same filesystem cache segments, so the first scan already hits the cache
 05315_filesystem_cache_efficiency_window
 05394_filesystem_cache_slru_promote_partial_segment
+06070_reader_executor_cache_segment_alignment
 
     `estimateCompressionRatio` compresses each partial state on its own, so its ratio depends on how the rows are split among the tasks
 05407_estimate_compression_ratio_large_block
@@ -1577,6 +1639,7 @@
     The tasks run without the user and the client info of the query: `initial_user`, `getClientHTTPHeader` and the per-user memory limits are lost, https://github.com/ClickHouse/ClickHouse/issues/141894
 03021_get_client_http_header
 05494_create_handler_sql_security
+05979_max_memory_usage_for_user_above_int64
 
     The progress of a running task reaches the client only with the status polls, which wait up to a second, so the first progress packets of a query count only what the exchanges carry
 03272_json_with_progress
@@ -1584,6 +1647,8 @@
     With `correlated_subqueries_use_in_memory_buffer = 0`, which `make_distributed_plan` sets, a correlated subquery in the `WITH TOTALS` row is not `NULL` with `group_by_use_nulls`, https://github.com/ClickHouse/ClickHouse/issues/141895
 04053_correlated_subquery_group_by_use_nulls
 04516_correlated_subquery_return_type_group_by_use_nulls
+05030_correlated_subquery_bool_group_by_use_nulls
+05385_group_by_use_nulls_constant_condition_group_by_key
 
     A correlated subquery over a recursive CTE fails with `correlated_subqueries_use_in_memory_buffer = 0`, which `make_distributed_plan` sets, https://github.com/ClickHouse/ClickHouse/issues/138296
 04401_recursive_cte_correlated_subquery
@@ -1592,6 +1657,7 @@
 05021_trino_conformance
 05339_mv_source_table_in_expression_subqueries
 05567_correlated_subquery_null_outer_value
+06191_analyzer_identifier_cache_list_alias_with_subquery
 
     The AI assistant of the client sends `make_distributed_plan = 0` with its queries, which a session with `readonly = 1` refuses when its profile enables the setting
 05356_client_ai_hidden_readonly_profile
@@ -1604,3 +1670,34 @@
 
     A join executed in a distributed plan does not record its hash table sizes, so the statistics of the next query are empty, https://github.com/ClickHouse/ClickHouse/issues/142600
 06017_join_order_hash_table_stats_outer_runtime_filter
+
+    The initial query does not count the rows that its tasks read since #141796: the `read_rows` and `read_bytes` of `system.processes`, `system.query_log` and the progress, and its `SelectedRows`, are 0, https://github.com/ClickHouse/ClickHouse/issues/138312
+00416_pocopatch_progress_in_http_headers
+02136_scalar_progress
+02457_insert_select_progress_http
+02458_insert_select_progress_tcp
+03228_url_engine_response_headers
+03562_short_circuit_for_and_or
+04003_cancel_scalar_subquery
+04039_merge_tree_snapshot_teardown_race
+04629_client_config_numeric_validation
+04666_run_query_in_background_http
+04666_run_query_in_background_tcp
+05136_117819_exact_count_nan_in_tuple_key
+05244_key_condition_sparse_atom_groups
+05339_prewhere_subcolumn_read_steps
+05408_hypothetical_index_scan_budget
+05814_kill_query_after_interpreter_finished
+05998_system_parts_removal_state_reasons
+06188_whatif_statement_read_limits
+06219_partial_result_on_first_cancel_query_settings
+06251_whatif_statement_read_limit_share
+
+    With `correlated_subqueries_use_in_memory_buffer = 0`, which `make_distributed_plan` sets, a correlated `count()` or `uniqExact()` over an empty group is `NULL` instead of `0` (#111832 fixed only the buffered path), and a `LATERAL` join with `join_algorithm = 'direct'` throws `NOT_IMPLEMENTED`
+03411_analyzer_scalar_correlated_subquery
+03448_analyzer_correlated_subquery_in_projection
+03538_analyzer_correlated_query_collect_columns_fix
+03574_analyzer_merge_filter_into_join_bug
+03709_tuple_inside_nullable_basic
+04512_correlated_subquery_cross_join_aggregate_dedup
+04630_correlated_scalar_count_empty_group
