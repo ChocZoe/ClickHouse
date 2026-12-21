@@ -1680,5 +1680,5 @@
 04512_correlated_subquery_cross_join_aggregate_dedup
 04630_correlated_scalar_count_empty_group
 
-    The tasks of the query that loads a dictionary with a local `ClickHouse` source run with the settings of the query that triggered the load (`CurrentThread::tryGetQueryContext`), not with the `SETTINGS` of the dictionary
+    The tasks of the query that loads a dictionary with a local `ClickHouse` source run with the settings of the query that triggered the load (`CurrentThread::tryGetQueryContext`), not with the `SETTINGS` of the dictionary, https://github.com/ClickHouse/ClickHouse/issues/144970
 05998_dictionary_local_source_settings_constraints
