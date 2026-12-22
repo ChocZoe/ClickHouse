@@ -22,6 +22,8 @@ instance = cluster.add_instance(
     user_configs=["configs/users.xml"],
     with_postgres=True,
     stay_alive=True,
+    # A worker cannot read a `MaterializedPostgreSQL` table: https://github.com/ClickHouse/ClickHouse/issues/138311
+    use_make_distributed_plan=False,
 )
 
 pg_manager = PostgresManager()

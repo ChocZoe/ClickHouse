@@ -1052,6 +1052,7 @@
 05882_external_limit_by_wide_seen_keys
 05895_hash_join_serial_layout_probe_width
 05898_highlight_query_single_row_time_limit
+05961_row_policy_after_exchange_during_query
 05979_robin_hood_join_halving_by_build_threads
 05980_string_filters_disabled_with_patch_parts
 06017_reattach_tables_before_query_cancel_wait_while_in_use
@@ -1139,6 +1140,8 @@
 06017_url_credentials_masked_in_free_text
 06019_query_secrets_hidden_in_query_messages
 06047_http_into_outfile
+06322_query_secrets_hidden_when_containing_credentials
+06323_secrets_hidden_in_cut_parts_of_messages
 
     A distributed plan does not report `rows_before_limit_at_least`
 00017_in_subquery_with_empty_result
@@ -1272,6 +1275,7 @@
 05616_promql_result_histograms_column
 05770_promql_regex_alternation_anchors
 05816_promql_sort
+05836_time_series_selector_tags_return_columns
 05837_promql_sort_by_label
 05875_promql_limit_aggregation_k_out_of_range
 05876_promql_double_exponential_smoothing
@@ -1286,11 +1290,14 @@
 06065_time_series_end_inclusive_buckets
 06069_promql_long_duration_datetime64_9
 06072_promql_dialect_quoted_string_scan
+06134_promql_avg_overflow
 06137_promql_pushdown_label_preserving_argument
 06156_time_series_samples_no_optimize_on_insert
+06192_time_series_selector_dotted_names
 06263_promql_double_exponential_smoothing_over_scalar_and_empty_range
 06297_promql_nested_label_functions
 06298_promql_or_chain
+06321_time_series_selector_tags_return_columns_2
 
     A read through `mergeTreeProjection` reads the parent table's parts on a worker, https://github.com/ClickHouse/ClickHouse/issues/139463
 03401_normal_projection_with_part_offset
@@ -1530,11 +1537,13 @@
     Each task has its own stream and the exchanges cut and squash the blocks, so `blockSize`, `rowNumberInAllBlocks`, `runningAccumulate`, `max_joined_block_size_rows` and the parts of an `INSERT SELECT` differ
 03567_max_joined_block_size_bytes
 03633_join_many_matches_limit
+04003_join_lazy_indexing
 04102_hash_join_stress_test
 04218_running_accumulate_state_uaf
 04408_merged_json_patch_aggregate
 05058_max_joined_block_size_rows_zero_with_bytes
 05337_parallel_join_max_joined_block_size
+05407_window_functions_push_down_expressions_below_window
 05441_top_k_through_join_stateful_function
 05570_merge_width_memory_estimate_background
 05768_adaptive_aggregator_merge_chunk_squashing
@@ -1574,6 +1583,7 @@
 05054_array_fixed_string_large_read_span
 
     A worker does not use a text index with a `preprocessor` or a `postprocessor`, so it reads the granules that the index skips, https://github.com/ClickHouse/ClickHouse/issues/141493
+05315_text_index_map_absent_key_postprocessor
 05340_text_index_preprocessor_cast_drop_nullable
 06155_streaming_queries_text_index_tokenizer_outside_prewhere
 
@@ -1613,6 +1623,8 @@
     `make_distributed_plan` turns off `correlated_subqueries_use_in_memory_buffer` (`SettingsQuirks.cpp`), so `SHOW CHANGED SETTINGS` lists it and a correlated subquery gets another plan
 01293_show_settings
 05043_correlated_subquery_substitution_usage_restriction
+05508_autopr_skip_correlated_subquery
+06323_parallel_replicas_correlated_subquery_settings
 
     The tasks run without the user and the client info of the query: `initial_user`, `getClientHTTPHeader` and the per-user memory limits are lost, https://github.com/ClickHouse/ClickHouse/issues/141894
 03021_get_client_http_header
@@ -1683,3 +1695,6 @@
 
     The tasks of the query that loads a dictionary with a local `ClickHouse` source run with the settings of the query that triggered the load (`CurrentThread::tryGetQueryContext`), not with the `SETTINGS` of the dictionary, https://github.com/ClickHouse/ClickHouse/issues/144970
 05998_dictionary_local_source_settings_constraints
+
+    The type name of an aggregate state with a `DateTime64(9)` parameter after 2001-09-09 cannot be parsed back, so an exchange fails to read the state, https://github.com/ClickHouse/ClickHouse/issues/145475
+05366_prometheus_query_time_best_effort
