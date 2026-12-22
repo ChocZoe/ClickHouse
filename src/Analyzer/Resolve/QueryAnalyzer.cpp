@@ -7843,6 +7843,20 @@ void QueryAnalyzer::resolveJoin(QueryTreeNodePtr & join_node, IdentifierResolveS
             join_using_node = std::move(join_using_column_node);
         }
     }
+
+    if (auto tolerance = join_node_typed.getAsofTolerance())
+    {
+        resolveExpressionNode(tolerance, scope, false /*allow_lambda_expression*/, false /*allow_table_expression*/);
+
+        const auto * constant = tolerance->as<ConstantNode>();
+        if (!constant || !(isNumber(constant->getResultType()) || isInterval(constant->getResultType())))
+            throw Exception(ErrorCodes::BAD_ARGUMENTS,
+                "ASOF JOIN TOLERANCE must be a constant number or interval, got {}. In scope {}",
+                tolerance->formatASTForErrorMessage(),
+                scope.scope_node->formatASTForErrorMessage());
+
+        join_node_typed.setAsofTolerance(std::move(tolerance));
+    }
 }
 
 /** Try to expand an ordinary (non-materialized, non-parameterized) VIEW into an inline subquery.
