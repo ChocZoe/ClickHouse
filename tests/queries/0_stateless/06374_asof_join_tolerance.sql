@@ -41,7 +41,7 @@ USING (k, t) TOLERANCE 0.29;
 
 SELECT count()
 FROM values('k UInt8, t Decimal128(2)', (1, '10000000000000002.50')) AS l ASOF JOIN values('k UInt8, t Decimal128(2)', (1, 0)) AS r
-USING (k, t) TOLERANCE 10000000000000002.0;
+USING (k, t) TOLERANCE 10000000000000002.0; -- { serverError BAD_ARGUMENTS }
 
 SELECT * FROM values('k UInt8, t DateTime', (1, 105)) AS l ASOF JOIN values('k UInt8, t DateTime', (1, 100)) AS r
 USING (k, t) TOLERANCE 4294967296; -- { serverError BAD_ARGUMENTS }

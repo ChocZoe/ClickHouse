@@ -48,6 +48,18 @@ bool AsofToleranceLimit::contains(const IColumn & hi, size_t hi_row, const IColu
     }
 }
 
+/// the scaled integer of a decimal
+static Int512 decimalTicks(const Field & field)
+{
+    return Field::dispatch([](const auto & decimal) -> Int512
+    {
+        if constexpr (requires { decimal.getValue().value; })
+            return decimal.getValue().value;
+        else
+            throw Exception(ErrorCodes::LOGICAL_ERROR, "Expected a Decimal for ASOF JOIN TOLERANCE");
+    }, field);
+}
+
 AsofToleranceLimit AsofTolerance::prepare(const DataTypePtr & key_type) const
 {
     const auto type = removeLowCardinalityAndNullable(key_type);
@@ -65,8 +77,8 @@ AsofToleranceLimit AsofTolerance::prepare(const DataTypePtr & key_type) const
     const auto invalid = [&]
     {
         return Exception(ErrorCodes::BAD_ARGUMENTS,
-            "ASOF JOIN TOLERANCE {}{} must be a non-negative number in the units of the key of type {}, "
-            "or an interval of seconds, days or other fixed units that is a whole number of units of a date or time key",
+            "ASOF JOIN TOLERANCE {}{} is not valid for the key of type {}: expected a non-negative number in the units of the key "
+            "(at most 15 digits between Float64 and Decimal), or an interval of fixed length that is a whole number of units of a date or time key",
             value.dump(), interval_kind ? fmt::format(" {}", interval_kind->toKeyword()) : "", type->getName());
     };
 
@@ -77,13 +89,20 @@ AsofToleranceLimit AsofTolerance::prepare(const DataTypePtr & key_type) const
     const bool float_value = value.getType() == Field::Types::Float64;
     const bool decimal_value = Field::isDecimal(value.getType());
 
+    /// a float and a decimal are the same number only up to 15 digits
+    const Int512 max_mixed_ticks = intExp10(15);
+
     Field source = value;
     DataTypePtr target = type;
     if (which.isFloat())
     {
         /// a decimal becomes the nearest float, like a float literal
         if (decimal_value)
+        {
+            if (decimalTicks(value) >= max_mixed_ticks)
+                throw invalid();
             source = applyVisitor(FieldVisitorConvertToNumber<Float64>(), value);
+        }
         target = make_intrusive<DataTypeFloat64>();
     }
     else if (is_integer)
@@ -93,7 +112,7 @@ AsofToleranceLimit AsofTolerance::prepare(const DataTypePtr & key_type) const
     }
     else if (float_value)
     {
-        /// through the shortest text of the float: 0.29 * 100 is not 29
+        /// through the text of the float: 0.29 * 100 is not 29
         source = toString(value.safeGet<Float64>());
     }
 
@@ -113,17 +132,15 @@ AsofToleranceLimit AsofTolerance::prepare(const DataTypePtr & key_type) const
 
     if (Field::isDecimal(converted.getType()))
     {
-        /// the text of a float can have more digits than the scale of the key
-        if (float_value && applyVisitor(FieldVisitorConvertToNumber<Float64>(), converted) != value.safeGet<Float64>())
+        const Int512 ticks = decimalTicks(converted);
+        if (ticks < 0)
             throw invalid();
 
-        limit.ticks = Field::dispatch([&](const auto & decimal) -> UInt512
-        {
-            if constexpr (requires { decimal.getValue().value; })
-                if (decimal.getValue().value >= 0)
-                    return static_cast<UInt512>(decimal.getValue().value);
+        /// the text of a float can have more digits than the scale of the key
+        if (float_value && (ticks >= max_mixed_ticks || applyVisitor(FieldVisitorConvertToNumber<Float64>(), converted) != value.safeGet<Float64>()))
             throw invalid();
-        }, converted);
+
+        limit.ticks = static_cast<UInt512>(ticks);
     }
     else
         limit.ticks = converted.safeGet<UInt512>();
