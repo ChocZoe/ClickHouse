@@ -3,12 +3,7 @@ import pytest
 from helpers.cluster import ClickHouseCluster
 
 cluster = ClickHouseCluster(__file__)
-node1 = cluster.add_instance(
-    "node1",
-    user_configs=["configs/insert_limits.xml"],
-    # A read through `mergeTreeProjection` reads the parent table's parts on a worker: https://github.com/ClickHouse/ClickHouse/issues/139463
-    use_make_distributed_plan=False,
-)
+node1 = cluster.add_instance("node1", user_configs=["configs/insert_limits.xml"])
 
 
 @pytest.fixture(scope="module")

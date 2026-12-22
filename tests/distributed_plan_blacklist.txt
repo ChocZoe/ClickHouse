@@ -501,7 +501,6 @@
 05114_read_in_order_decreasing_function_nan
 05136_key_condition_lowcardinality_key_over_merge
 05137_join_use_nulls_right_key_restored
-05153_virtual_row_widened_prefix_constant_order_by
 05157_read_in_order_transform_to_nan
 05166_external_distinct_ratio_rounding
 05175_hypothetical_projection_part_offset
@@ -692,6 +691,7 @@
 05909_aggregation_bucket_top_k_by_result
 05961_read_in_order_through_join_switcher
 05962_lazy_materialization_for_join_late_carry_copy
+05978_hash_join_serial_build_squashing
 05978_join_by_partitions_mismatched_parts
 05979_join_by_partitions_keys
 05995_external_distinct_estimated_row_limit
@@ -908,7 +908,6 @@
 05047_selected_rows_executable_loop_double_count
 05048_external_distinct_constant_columns
 05049_external_distinct_non_key_columns
-05054_hash_join_gather
 05054_query_log_join_columns_view_rebuilds
 05055_aggregation_in_order_limit_order_by_prefix
 05055_string_filters_during_scan_merge_tree
@@ -1038,6 +1037,8 @@
 05817_query_plan_in_query_log_is_masked
 05832_join_runtime_filter_bool_cast_key
 05839_query_log_block_nested_loop_join
+05857_join_runtime_filter_nullable_key_corner_cases
+05857_join_runtime_filter_nullable_key_join_bloom_filter
 05871_encrypted_disk_s3_requests_like_plain
 05871_estimate_rows_prewhere_step_without_columns
 05872_adaptive_aggregator_few_tables_merge
@@ -1053,6 +1054,7 @@
 05895_hash_join_serial_layout_probe_width
 05898_highlight_query_single_row_time_limit
 05961_row_policy_after_exchange_during_query
+05979_hash_table_stats_key_top_k_max_min
 05979_robin_hood_join_halving_by_build_threads
 05980_string_filters_disabled_with_patch_parts
 06017_reattach_tables_before_query_cancel_wait_while_in_use
@@ -1082,7 +1084,6 @@
 06210_regexp_bitstream_alternatives
 06211_join_bloom_filter_built_by_join_any_semi
 06212_join_bloom_filter_built_by_join_no_index_analysis
-06251_format_encoding_threads
 
     The spills of the tasks are not in the `ProfileEvents` of the query, or the distributed plan turns off `use_concurrency_control`
 03772_temporary_files_codec
@@ -1110,6 +1111,7 @@
 05843_spill_ratio_respects_max_memory_usage
 05876_workload_update_limit_of_active_workload
 06035_external_group_by_single_stream_merge_order
+06069_external_distinct_integer_seen_runs
 06139_replicated_keys_adaptive_aggregation_spills
 06297_min_bytes_before_external_sort
 
@@ -1132,7 +1134,6 @@
 01545_system_errors
 01783_parallel_formatting_memory
 02841_valid_json_and_xml_on_http_exception
-03309_json_with_progress_exception
 03312_system_errors_last_error
 03545_settings_over_cgi_overrides
 05059_asof_and_if_combinator_messages
@@ -1212,16 +1213,6 @@
     Atomic `POPULATE` of a materialized view copies the rows inserted during the population, https://github.com/ClickHouse/ClickHouse/issues/138770
 05315_atomic_populate_materialized_view_trivial_count
 
-    Reading a temporary table throws `DATABASE_ACCESS_DENIED`, https://github.com/ClickHouse/ClickHouse/issues/138311
-02525_different_engines_in_temporary_tables
-02561_temporary_table_sessions
-02766_prql
-02995_bad_formatting_union_intersect
-03045_unknown_identifier_alias_substitution
-03143_cte_scope
-03156_nullable_number_tips
-03315_join_temporary_table_names
-
     Functions over time series tags fail on a worker with `Unknown identifier` in `timeSeriesIdToGroup`, https://github.com/ClickHouse/ClickHouse/issues/139469
 03779_time_series_tags_functions
 04201_time_series_selector_join_stateful
@@ -1298,45 +1289,6 @@
 06297_promql_nested_label_functions
 06298_promql_or_chain
 06321_time_series_selector_tags_return_columns_2
-
-    A read through `mergeTreeProjection` reads the parent table's parts on a worker, https://github.com/ClickHouse/ClickHouse/issues/139463
-03401_normal_projection_with_part_offset
-03401_normal_projection_with_part_offset_no_sorting
-03546_merge_tree_projection_shared_snapshot
-03785_rebuild_projection_with_part_offset
-04032_commit_order_projection
-04038_commit_order_projection_replicated
-04614_merge_sorting_queue_strategy_part_offset_projection
-04627_lwd_rebuild_normal_projection_no_where
-05339_projection_rebuild_by_mutation_after_lightweight_delete
-05340_commit_order_projection_partial_mutation
-05361_projection_calculation_ignores_additional_result_filter
-05401_lwd_rebuild_projection_part_offset_multi_block
-05427_projection_where_order_by_columns
-05456_projection_part_offset_merge_delete_only
-05457_text_index_projection_merge_drops_edge_cases
-05493_projection_where_tuple_equals_const
-05498_replicated_merge_tree_merge_background_profile
-05569_projection_calculation_subquery_names
-05813_merge_batch_sorting_queue_projection_merges
-05817_projection_description_from_resolved_query
-05830_projection_column_and_its_subcolumn
-05831_projection_insert_without_required_columns
-05832_projection_insert_ignores_query_settings
-05833_projection_column_named_as_expression
-05834_projection_column_named_as_column_identifier
-05835_projection_alias_in_lambda
-05872_projection_keeps_body_of_sql_function
-05873_projection_added_with_count_distinct_if_rewrite
-05874_projection_asterisk_ignores_asterisk_settings
-05889_projection_matcher_reads_all_table_columns
-06017_check_table_projection_deleted_rows
-06073_text_index_merge_delete_only_unsupported_merges
-06074_text_index_merge_delete_only_vertical
-06075_text_index_projection_merge_delete_only_no_sorting_key
-06076_projection_part_offset_merge_delete_only_not_materialized
-06077_text_index_merge_delete_only_collapsing_states
-06078_text_index_merge_delete_only_replicated
 
     A deserialized function gets another result type and throws `INCORRECT_DATA` (`Variant` for `Int64` and `UInt64` literals, `LowCardinality` of constant branches), https://github.com/ClickHouse/ClickHouse/issues/139474
 00431_if_nulls
@@ -1430,6 +1382,7 @@
 03033_dist_settings.optimize_skip_unused_shards_rewrite_in_composite_sharding_key
 
     The `SETTINGS` of a subquery do not reach a function evaluated in a task, https://github.com/ClickHouse/ClickHouse/issues/137814
+01710_projection_with_ast_rewrite_settings
 04253_sqlite_escape_quote_with_quote_103860
 
     `formatRow` writes the internal names of its arguments as field names, https://github.com/ClickHouse/ClickHouse/issues/139472
@@ -1467,6 +1420,7 @@
 01710_minmax_count_projection
 03464_projections_with_subcolumns
 03778_read_subcolumns_from_projection
+04032_commit_order_projection
 04036_commit_order_projection_index
 04070_exact_count_max_rows_to_read
 04726_streaming_queries_commit_order_snapshot_plan
@@ -1558,6 +1512,7 @@
 05499_query_log_columns_parallel_distributed_insert_select
 06046_http_host_and_tls_sni_after_interface_change
 06135_reattach_tables_before_query_internal_attach
+06314_native_client_zero_version_distributed
 
     The read settings in the `SETTINGS` of a subquery (`apply_prewhere_after_final`) are lost in a shipped `ReadFromMergeTree`, so the result is wrong, https://github.com/ClickHouse/ClickHouse/issues/141492
 04882_deferred_filter_after_final_bare_column
@@ -1572,7 +1527,6 @@
     `max_rows_to_read` is checked against the whole index analysis of a distributed read, which a trivial `LIMIT`, `LIMIT 0`, read in order or a count from exact ranges does not cut
 02465_limit_trivial_max_rows_to_read
 04065_count_exact_ranges_max_rows_to_read
-04401_filter_push_down_intersect_except
 04516_join_order_estimation_pruned_parts
 05617_limit_zero_skips_range_analysis
 
@@ -1619,6 +1573,7 @@
 05045_query_plan_json_in_query_log
 05316_query_plan_json_sampling
 05627_query_plan_json_lookup_join
+05979_query_plan_hash_types_and_choices
 
     `make_distributed_plan` turns off `correlated_subqueries_use_in_memory_buffer` (`SettingsQuirks.cpp`), so `SHOW CHANGED SETTINGS` lists it and a correlated subquery gets another plan
 01293_show_settings
@@ -1629,7 +1584,6 @@
     The tasks run without the user and the client info of the query: `initial_user`, `getClientHTTPHeader` and the per-user memory limits are lost, https://github.com/ClickHouse/ClickHouse/issues/141894
 03021_get_client_http_header
 05494_create_handler_sql_security
-05979_max_memory_usage_for_user_above_int64
 
     The progress of a running task reaches the client only with the status polls, which wait up to a second, so the first progress packets of a query count only what the exchanges carry
 03272_json_with_progress
@@ -1665,9 +1619,7 @@
 00416_pocopatch_progress_in_http_headers
 02136_scalar_progress
 02457_insert_select_progress_http
-02458_insert_select_progress_tcp
 02869_http_headers_elapsed_ns
-03228_url_engine_response_headers
 03562_short_circuit_for_and_or
 04003_cancel_scalar_subquery
 04039_merge_tree_snapshot_teardown_race
@@ -1692,9 +1644,6 @@
 03709_tuple_inside_nullable_basic
 04512_correlated_subquery_cross_join_aggregate_dedup
 04630_correlated_scalar_count_empty_group
-
-    The tasks of the query that loads a dictionary with a local `ClickHouse` source run with the settings of the query that triggered the load (`CurrentThread::tryGetQueryContext`), not with the `SETTINGS` of the dictionary, https://github.com/ClickHouse/ClickHouse/issues/144970
-05998_dictionary_local_source_settings_constraints
 
     The type name of an aggregate state with a `DateTime64(9)` parameter after 2001-09-09 cannot be parsed back, so an exchange fails to read the state, https://github.com/ClickHouse/ClickHouse/issues/145475
 05366_prometheus_query_time_best_effort
