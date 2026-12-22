@@ -3,7 +3,6 @@
 #include <Columns/ColumnDecimal.h>
 #include <Columns/ColumnVector.h>
 #include <Common/FieldBinaryEncoding.h>
-#include <Common/FieldVisitorToString.h>
 #include <Common/assert_cast.h>
 #include <Common/intExp10.h>
 #include <DataTypes/DataTypeLowCardinality.h>
@@ -67,7 +66,7 @@ AsofToleranceLimit AsofTolerance::prepare(const DataTypePtr & key_type) const
         return Exception(ErrorCodes::BAD_ARGUMENTS,
             "ASOF JOIN TOLERANCE {}{} must be a non-negative number in the units of the key of type {}, "
             "or an interval of seconds, days or other fixed units that is a whole number of units of a date or time key",
-            applyVisitor(FieldVisitorToString(), value), interval_kind ? fmt::format(" {}", interval_kind->toKeyword()) : "", type->getName());
+            value.dump(), interval_kind ? fmt::format(" {}", interval_kind->toKeyword()) : "", type->getName());
     };
 
     const bool is_integer = unit || which.isInt() || which.isUInt();
