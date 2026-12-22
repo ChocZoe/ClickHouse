@@ -634,8 +634,9 @@ void ASTTableJoin::readJSON(const Poco::JSON::Object & json)
     if (has_predicate && predicate_disallowed_kind)
         throw Exception(ErrorCodes::BAD_ARGUMENTS,
             "CROSS, comma and PASTE joins cannot have an 'on_expression'/'using_expression_list' during AST JSON deserialization");
-    if (tolerance && strictness != JoinStrictness::Asof)
-        throw Exception(ErrorCodes::BAD_ARGUMENTS, "Only an ASOF JOIN can have a 'tolerance' during AST JSON deserialization");
+    if (tolerance && (strictness != JoinStrictness::Asof || !has_predicate))
+        throw Exception(ErrorCodes::BAD_ARGUMENTS,
+            "Only an ASOF JOIN with 'on_expression' or 'using_expression_list' can have a 'tolerance' during AST JSON deserialization");
     /// `NATURAL JOIN` derives its columns automatically; the parser never attaches an explicit predicate.
     if (has_predicate && is_natural)
         throw Exception(ErrorCodes::BAD_ARGUMENTS,
