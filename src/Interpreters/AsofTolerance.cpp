@@ -1,0 +1,147 @@
+#include <Interpreters/AsofTolerance.h>
+
+#include <Columns/ColumnDecimal.h>
+#include <Columns/ColumnVector.h>
+#include <Common/FieldBinaryEncoding.h>
+#include <Common/FieldVisitorToString.h>
+#include <Common/assert_cast.h>
+#include <Common/intExp10.h>
+#include <DataTypes/DataTypeLowCardinality.h>
+#include <DataTypes/DataTypesDecimal.h>
+#include <DataTypes/DataTypesNumber.h>
+#include <IO/ReadHelpers.h>
+#include <IO/WriteHelpers.h>
+#include <Interpreters/convertFieldToType.h>
+
+#include <cmath>
+
+namespace DB
+{
+
+namespace ErrorCodes
+{
+    extern const int BAD_ARGUMENTS;
+    extern const int LOGICAL_ERROR;
+}
+
+bool AsofToleranceLimit::contains(const IColumn & hi, size_t hi_row, const IColumn & lo, size_t lo_row) const
+{
+    switch (hi.getDataType())
+    {
+#define M(TYPE) \
+        case TypeIndex::TYPE: \
+        { \
+            using Column = ColumnVectorOrDecimal<TYPE>; \
+            return contains(assert_cast<const Column &>(hi).getElement(hi_row), assert_cast<const Column &>(lo).getElement(lo_row)); \
+        }
+        FOR_NUMERIC_TYPES(M)
+        M(Decimal32)
+        M(Decimal64)
+        M(Decimal128)
+        M(Decimal256)
+        M(Decimal512)
+        M(DateTime64)
+        M(Time64)
+#undef M
+        default:
+            throw Exception(ErrorCodes::LOGICAL_ERROR, "Unexpected column {} for ASOF JOIN TOLERANCE", hi.getName());
+    }
+}
+
+AsofToleranceLimit AsofTolerance::prepare(const DataTypePtr & key_type) const
+{
+    const auto type = removeLowCardinalityAndNullable(key_type);
+    const WhichDataType which(type);
+
+    /// nanoseconds in one unit of a date or time key
+    UInt64 unit = 0;
+    if (which.isDate() || which.isDate32())
+        unit = 86400 * 1'000'000'000ULL;
+    else if (which.isDateTime() || which.isTime())
+        unit = 1'000'000'000;
+    else if (which.isDateTime64() || which.isTime64())
+        unit = intExp10(9 - getDecimalScale(*type));
+
+    const auto invalid = [&]
+    {
+        return Exception(ErrorCodes::BAD_ARGUMENTS,
+            "ASOF JOIN TOLERANCE {}{} must be a non-negative number in the units of the key of type {}, "
+            "or an interval of seconds, days or other fixed units that is a whole number of units of a date or time key",
+            applyVisitor(FieldVisitorToString(), value), interval_kind ? fmt::format(" {}", interval_kind->toKeyword()) : "", type->getName());
+    };
+
+    const bool is_integer = unit || which.isInt() || which.isUInt();
+    if (!(is_integer || which.isFloat() || which.isDecimal()) || (interval_kind && !(unit && interval_kind->isFixedLength())))
+        throw invalid();
+
+    DataTypePtr target = type;
+    if (is_integer)
+        target = make_intrusive<DataTypeUInt512>();
+    else if (which.isFloat())
+        target = make_intrusive<DataTypeFloat64>();
+
+    /// strict: a value that the target cannot hold exactly gives null
+    const Field converted = tryConvertFieldToType(value, *target, nullptr, {}, /*strict=*/ true);
+    if (converted.isNull())
+        throw invalid();
+
+    AsofToleranceLimit limit;
+    if (which.isFloat())
+    {
+        limit.fraction = converted.safeGet<Float64>();
+        if (!(limit.fraction >= 0 && std::isfinite(limit.fraction)))
+            throw invalid();
+    }
+    else if (which.isDecimal())
+    {
+        limit.ticks = Field::dispatch([&](const auto & decimal) -> UInt512
+        {
+            if constexpr (requires { decimal.getValue().value; })
+                if (decimal.getValue().value >= 0)
+                    return static_cast<UInt512>(decimal.getValue().value);
+            throw invalid();
+        }, converted);
+    }
+    else
+    {
+        limit.ticks = converted.safeGet<UInt512>();
+        if (interval_kind)
+        {
+            limit.ticks *= static_cast<UInt64>(interval_kind->toAvgNanoseconds());
+            if (limit.ticks % unit != 0)
+                throw invalid();
+            limit.ticks /= unit;
+        }
+
+        /// more than the largest gap between two keys
+        const size_t bits = 8 * type->getSizeOfValueInMemory();
+        if (bits < 512 && (limit.ticks >> bits) != 0)
+            throw invalid();
+    }
+    return limit;
+}
+
+void AsofTolerance::serialize(WriteBuffer & out) const
+{
+    writeFieldBinary(value, out);
+    writeIntBinary(static_cast<UInt8>(interval_kind.has_value()), out);
+    if (interval_kind)
+        writeIntBinary(interval_kind->toBinary(), out);
+}
+
+AsofTolerance AsofTolerance::deserialize(ReadBuffer & in)
+{
+    AsofTolerance tolerance;
+    tolerance.value = readFieldBinary(in);
+
+    UInt8 kind = 0;
+    readIntBinary(kind, in);
+    if (kind)
+    {
+        readIntBinary(kind, in);
+        tolerance.interval_kind = IntervalKind::fromBinary(kind);
+    }
+    return tolerance;
+}
+
+}
