@@ -3,6 +3,7 @@
 #include <Columns/ColumnDecimal.h>
 #include <Columns/ColumnVector.h>
 #include <Common/FieldBinaryEncoding.h>
+#include <Common/FieldVisitorConvertToNumber.h>
 #include <Common/assert_cast.h>
 #include <Common/intExp10.h>
 #include <DataTypes/DataTypeLowCardinality.h>
@@ -73,14 +74,31 @@ AsofToleranceLimit AsofTolerance::prepare(const DataTypePtr & key_type) const
     if (!(is_integer || which.isFloat() || which.isDecimal()) || (interval_kind && !(unit && interval_kind->isFixedLength())))
         throw invalid();
 
+    const bool float_value = value.getType() == Field::Types::Float64;
+    const bool decimal_value = Field::isDecimal(value.getType());
+
+    Field source = value;
     DataTypePtr target = type;
-    if (is_integer)
-        target = make_intrusive<DataTypeUInt512>();
-    else if (which.isFloat())
+    if (which.isFloat())
+    {
+        /// a decimal becomes the nearest float, like a float literal
+        if (decimal_value)
+            source = applyVisitor(FieldVisitorConvertToNumber<Float64>(), value);
         target = make_intrusive<DataTypeFloat64>();
+    }
+    else if (is_integer)
+    {
+        /// a decimal has to be a whole number
+        target = decimal_value ? createDecimalMaxPrecision<Decimal512>(0) : DataTypePtr(make_intrusive<DataTypeUInt512>());
+    }
+    else if (float_value)
+    {
+        /// through the shortest text of the float: 0.29 * 100 is not 29
+        source = toString(value.safeGet<Float64>());
+    }
 
     /// strict: a value that the target cannot hold exactly gives null
-    const Field converted = tryConvertFieldToType(value, *target, nullptr, {}, /*strict=*/ true);
+    const Field converted = tryConvertFieldToType(source, *target, nullptr, {}, /*strict=*/ true);
     if (converted.isNull())
         throw invalid();
 
@@ -90,9 +108,15 @@ AsofToleranceLimit AsofTolerance::prepare(const DataTypePtr & key_type) const
         limit.fraction = converted.safeGet<Float64>();
         if (!(limit.fraction >= 0 && std::isfinite(limit.fraction)))
             throw invalid();
+        return limit;
     }
-    else if (which.isDecimal())
+
+    if (Field::isDecimal(converted.getType()))
     {
+        /// the text of a float can have more digits than the scale of the key
+        if (float_value && applyVisitor(FieldVisitorConvertToNumber<Float64>(), converted) != value.safeGet<Float64>())
+            throw invalid();
+
         limit.ticks = Field::dispatch([&](const auto & decimal) -> UInt512
         {
             if constexpr (requires { decimal.getValue().value; })
@@ -102,8 +126,10 @@ AsofToleranceLimit AsofTolerance::prepare(const DataTypePtr & key_type) const
         }, converted);
     }
     else
-    {
         limit.ticks = converted.safeGet<UInt512>();
+
+    if (is_integer)
+    {
         if (interval_kind)
         {
             limit.ticks *= static_cast<UInt64>(interval_kind->toAvgNanoseconds());

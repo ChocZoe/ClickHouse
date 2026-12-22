@@ -32,7 +32,16 @@ USING (k, t) TOLERANCE INTERVAL 5 SECOND;
 -- a scalar subquery gives a nullable constant
 SELECT count()
 FROM values('k UInt8, t UInt8', (1, 105)) AS l ASOF JOIN values('k UInt8, t UInt8', (1, 100)) AS r
-USING (k, t) TOLERANCE (SELECT 5);
+USING (k, t) TOLERANCE (SELECT toDecimal64(5, 1));
+
+-- a float bound for a decimal key is not scaled in floats
+SELECT count()
+FROM values('k UInt8, t Decimal64(2)', (1, '0.29'), (1, '0.30')) AS l ASOF JOIN values('k UInt8, t Decimal64(2)', (1, 0)) AS r
+USING (k, t) TOLERANCE 0.29;
+
+SELECT count()
+FROM values('k UInt8, t Decimal128(2)', (1, '10000000000000002.50')) AS l ASOF JOIN values('k UInt8, t Decimal128(2)', (1, 0)) AS r
+USING (k, t) TOLERANCE 10000000000000002.0;
 
 SELECT * FROM values('k UInt8, t DateTime', (1, 105)) AS l ASOF JOIN values('k UInt8, t DateTime', (1, 100)) AS r
 USING (k, t) TOLERANCE 4294967296; -- { serverError BAD_ARGUMENTS }
