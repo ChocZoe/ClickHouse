@@ -661,7 +661,7 @@ std::unique_ptr<JoinStepLogical> buildJoinStepLogical(
     {
         const auto & constant = tolerance->as<ConstantNode &>();
         auto & asof_tolerance = build_context.join_operator.asof_tolerance.emplace(constant.getValue());
-        if (const auto * interval_type = typeid_cast<const DataTypeInterval *>(constant.getResultType().get()))
+        if (const auto * interval_type = typeid_cast<const DataTypeInterval *>(removeNullable(constant.getResultType()).get()))
             asof_tolerance.interval_kind = interval_type->getKind();
     }
 

@@ -29,6 +29,11 @@ SELECT count()
 FROM values('k UInt8, t DateTime', (1, 105)) AS l ASOF JOIN values('k UInt8, t DateTime', (1, 100)) AS r
 USING (k, t) TOLERANCE INTERVAL 5 SECOND;
 
+-- a scalar subquery gives a nullable constant
+SELECT count()
+FROM values('k UInt8, t UInt8', (1, 105)) AS l ASOF JOIN values('k UInt8, t UInt8', (1, 100)) AS r
+USING (k, t) TOLERANCE (SELECT 5);
+
 SELECT * FROM values('k UInt8, t DateTime', (1, 105)) AS l ASOF JOIN values('k UInt8, t DateTime', (1, 100)) AS r
 USING (k, t) TOLERANCE 4294967296; -- { serverError BAD_ARGUMENTS }
 SELECT * FROM numbers(2) AS l ASOF JOIN numbers(2) AS r
