@@ -7846,6 +7846,7 @@ void QueryAnalyzer::resolveJoin(QueryTreeNodePtr & join_node, IdentifierResolveS
 
     if (auto tolerance = join_node_typed.getAsofTolerance())
     {
+        expressions_visitor.visit(tolerance);
         resolveExpressionNode(tolerance, scope, false /*allow_lambda_expression*/, false /*allow_table_expression*/);
 
         /// a scalar subquery gives a nullable constant
